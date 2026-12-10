@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from 'react'
+import { useState, useEffect, useId, useRef } from 'react'
 import bokadirekt from './bokadirekt-reviews.json'
 import './styles/Reviews.css'
 
@@ -157,8 +157,10 @@ const [featuredReview, ...otherDirectReviews] = directReviews
 const importedReviews = bokadirekt.reviews
   .filter((review) => review.rating >= 4)
   .map((review) => ({ ...review, name: 'Kund på Bokadirekt' }))
-const firstReviews = [featuredReview, ...importedReviews.slice(0, 2)]
-const moreReviews = [...importedReviews.slice(2), ...otherDirectReviews]
+const reviews = [featuredReview, ...importedReviews, ...otherDirectReviews]
+const pageSize = 3
+const pageCount = Math.ceil(reviews.length / pageSize)
+const reducedMotion = '(prefers-reduced-motion: reduce)'
 
 function ReviewCard({ review, today }: { review: Review; today: string }) {
   return (
@@ -188,8 +190,55 @@ function ReviewGrid({ reviews, today }: { reviews: (Review & { id?: string })[];
   )
 }
 
+const rotationInterval = 4_000
+
 function Reviews() {
   const today = useToday()
+  const [page, setPage] = useState(0)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isFocusWithin, setIsFocusWithin] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia(reducedMotion).matches
+  )
+  const carousel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = carousel.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting))
+    observer.observe(element)
+
+    const motion = window.matchMedia(reducedMotion)
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches)
+    }
+    motion.addEventListener('change', handleMotionChange)
+
+    return () => {
+      observer.disconnect()
+      motion.removeEventListener('change', handleMotionChange)
+    }
+  }, [])
+
+  const isPaused = isHovered || isFocusWithin || !isVisible || prefersReducedMotion
+
+  useEffect(() => {
+    if (isPaused || pageCount < 2) return
+
+    const timer = window.setTimeout(() => {
+      setPage((current) => (current + 1) % pageCount)
+    }, rotationInterval)
+
+    return () => window.clearTimeout(timer)
+  }, [isPaused, page])
+
+  const navigate = (direction: number) => {
+    setPage((current) => (current + direction + pageCount) % pageCount)
+  }
+
+  const start = Math.min(page * pageSize, Math.max(0, reviews.length - pageSize))
 
   return (
     <section id="reviews" className="reviews-section">
@@ -209,11 +258,87 @@ function Reviews() {
           </a>
         </div>
 
-        <ReviewGrid reviews={firstReviews} today={today} />
-        <details className="reviews-more">
-          <summary>Fler omdömen</summary>
-          <ReviewGrid reviews={moreReviews} today={today} />
-        </details>
+        <div
+          ref={carousel}
+          role="region"
+          aria-roledescription="karusell"
+          aria-label="Kundomdömen"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setIsFocusWithin(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setIsFocusWithin(false)
+            }
+          }}
+        >
+          <div className="reviews-controls">
+            <button type="button" className="reviews-nav" onClick={() => navigate(-1)}>
+              <svg
+                className="reviews-nav-icon"
+                aria-hidden="true"
+                focusable="false"
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+              Föregående
+            </button>
+
+            <div className="reviews-dots" role="group" aria-label="Välj sida">
+              {Array.from({ length: pageCount }, (_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  className={`reviews-dot${index === page ? ' is-active' : ''}`}
+                  aria-label={`Gå till omdöme ${index + 1} av ${pageCount}`}
+                  aria-current={index === page ? 'true' : undefined}
+                  onClick={() => setPage(index)}
+                />
+              ))}
+            </div>
+
+            <button type="button" className="reviews-nav" onClick={() => navigate(1)}>
+              Nästa
+              <svg
+                className="reviews-nav-icon"
+                aria-hidden="true"
+                focusable="false"
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            role="group"
+            aria-roledescription="omdömesgrupp"
+            aria-label={`${page + 1} av ${pageCount}`}
+          >
+            <ReviewGrid reviews={reviews.slice(start, start + pageSize)} today={today} />
+          </div>
+
+          <p className="reviews-status" aria-live={isPaused ? 'polite' : 'off'}>
+            Omdöme {page + 1} av {pageCount}
+          </p>
+        </div>
       </div>
     </section>
   )
