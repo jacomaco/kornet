@@ -21,3 +21,7 @@ npm run preview
 ```bash
 npm run lint
 ```
+
+## Omdömen från Bokadirekt
+
+Kör `node scripts/import-bokadirekt-reviews.mjs` för att uppdatera omdömena och betygssammanställningen. Importen hämtar offentliga textomdömen utan kundnamn. Granska den uppdaterade `src/components/bokadirekt-reviews.json` och publicera webbplatsen på nytt. Omdömenas relativa datum räknas ut på sidan och behöver inte uppdateras manuellt.

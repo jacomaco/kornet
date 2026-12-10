@@ -1,4 +1,5 @@
-import { useState, useEffect, useId, type FocusEvent } from 'react'
+import { useState, useEffect, useId } from 'react'
+import bokadirekt from './bokadirekt-reviews.json'
 import './styles/Reviews.css'
 
 const Star = ({ fillPercentage }: { fillPercentage: number }) => {
@@ -56,22 +57,18 @@ const StarRating = ({ rating }: { rating: number }) => {
   );
 };
 
-const reviewsData = [
+type Review = {
+  name: string
+  age?: string
+  rating?: number
+  date?: string
+  text: string
+}
+
+const directReviews: Review[] = [
   {
     name: 'Stefan',
     text: 'När jag besökte Sofia hade jag problem med nacken. Sedan ett par veckor tillbaka är besvären borta. Jag upplever att Redox Gold har bidragit till förbättringen.'
-  },
-  {
-    name: 'Marianne P.',
-    time: 'för ungefär en månad sedan',
-    rating: 5,
-    text: 'Vänligt och engagerat Proffsig massage!'
-  },
-  {
-    name: 'Annica I.',
-    time: 'för 8 månader sedan',
-    rating: 5,
-    text: 'Jätteskön massage'
   },
   {
     name: 'Moa',
@@ -111,66 +108,96 @@ const reviewsData = [
   }
 ]
 
-const usePrefersReducedMotion = () => {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
+const numberFormat = new Intl.NumberFormat('sv-SE')
+const stockholmDate = new Intl.DateTimeFormat('sv-SE', {
+  dateStyle: 'short',
+  timeZone: 'Europe/Stockholm',
+})
+const relativeTime = new Intl.RelativeTimeFormat('sv-SE', { numeric: 'auto' })
+const hour = 3_600_000
+const day = 24 * hour
+
+function useToday() {
+  const [today, setToday] = useState(() => stockholmDate.format(Date.now()))
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handleChange = (event: MediaQueryListEvent) => {
-      setPrefersReducedMotion(event.matches)
-    }
-
-    mediaQuery.addEventListener('change', handleChange)
-    return () => mediaQuery.removeEventListener('change', handleChange)
+    // Stockholm's midnight always falls on a UTC hour boundary.
+    const schedule = () => window.setTimeout(() => {
+      setToday(stockholmDate.format(Date.now()))
+      timer = schedule()
+    }, hour - Date.now() % hour)
+    let timer = schedule()
+    return () => window.clearTimeout(timer)
   }, [])
 
-  return prefersReducedMotion
+  return today
+}
+
+function reviewAge(date: string, today: string) {
+  // Both values are Stockholm calendar dates. UTC parsing keeps day counts independent of DST.
+  const start = new Date(date)
+  const end = new Date(today)
+  const days = Math.max(0, (end.getTime() - start.getTime()) / day)
+  const year = end.getUTCFullYear()
+  const month = end.getUTCMonth()
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const anniversaryDay = Math.min(start.getUTCDate(), lastDay)
+  const months = (year - start.getUTCFullYear()) * 12 + month - start.getUTCMonth()
+    - Number(end.getUTCDate() < anniversaryDay)
+
+  if (months >= 12) return relativeTime.format(-Math.floor(months / 12), 'year')
+  if (months >= 1) return relativeTime.format(-months, 'month')
+  if (days >= 7) return relativeTime.format(-Math.floor(days / 7), 'week')
+  return relativeTime.format(-days, 'day')
+}
+
+const [featuredReview, ...otherDirectReviews] = directReviews
+const importedReviews = bokadirekt.reviews.map((review) => ({ ...review, name: 'Kund på Bokadirekt' }))
+const firstReviews = [featuredReview, ...importedReviews.slice(0, 2)]
+const moreReviews = [...importedReviews.slice(2), ...otherDirectReviews]
+
+function ReviewCard({ review, today }: { review: Review; today: string }) {
+  return (
+    <li className="review-card">
+      {review.rating !== undefined && <StarRating rating={review.rating} />}
+      <blockquote className="review-text">”{review.text}”</blockquote>
+      <div className="review-author">
+        <span className="author-name">
+          {review.name}
+          {review.age && <span className="author-meta">, {review.age}</span>}
+        </span>
+        {review.date && (
+          <time className="author-meta" dateTime={review.date} title={review.date}>
+            {reviewAge(review.date, today)}
+          </time>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function ReviewGrid({ reviews, today }: { reviews: (Review & { id?: string })[]; today: string }) {
+  return (
+    <ul className="reviews-grid" role="list">
+      {reviews.map((review) => <ReviewCard key={review.id ?? review.name} review={review} today={today} />)}
+    </ul>
+  )
 }
 
 function Reviews() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isPaused, setIsPaused] = useState(false)
-  const prefersReducedMotion = usePrefersReducedMotion()
-
-  const nextSlide = () => {
-    setCurrentIndex((prevIndex) => (prevIndex === reviewsData.length - 1 ? 0 : prevIndex + 1))
-  }
-
-  const prevSlide = () => {
-    setCurrentIndex((prevIndex) => (prevIndex === 0 ? reviewsData.length - 1 : prevIndex - 1))
-  }
-
-  useEffect(() => {
-    if (isPaused || prefersReducedMotion) return
-
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex === reviewsData.length - 1 ? 0 : prevIndex + 1))
-    }, 8000)
-
-    return () => clearInterval(interval)
-  }, [isPaused, prefersReducedMotion])
-
-  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-      setIsPaused(false)
-    }
-  }
+  const today = useToday()
 
   return (
     <section id="reviews" className="reviews-section">
       <div className="reviews-container">
         <h2 className="reviews-heading">Vad mina kunder säger</h2>
         <div className="reviews-rating-summary">
-          <span className="rating-score">4.3</span>
-          <div className="stars">
-            <StarRating rating={4.3} />
-          </div>
-          <span className="rating-count">Baserat på över 150 betyg från Bokadirekt</span>
+          <span className="rating-score">{numberFormat.format(bokadirekt.rating)}</span>
+          <StarRating rating={bokadirekt.rating} />
+          <span className="rating-count">Baserat på {numberFormat.format(bokadirekt.ratingCount)} betyg från Bokadirekt</span>
           <a
             className="reviews-link"
-            href="https://www.bokadirekt.se/places/kornets-halso-spa-5162"
+            href={bokadirekt.url}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -178,61 +205,11 @@ function Reviews() {
           </a>
         </div>
 
-        <div
-          className="reviews-slider"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsPaused(true)}
-          onBlur={handleBlur}
-        >
-          <button type="button" className="slider-btn prev-btn" onClick={prevSlide} aria-label="Föregående omdöme">
-            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-
-          <div className="slider-track-container">
-            <div
-              className="slider-track"
-              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-            >
-              {reviewsData.map((review) => (
-                <div className="review-card-wrapper" key={`${review.name}-${review.text}`}>
-                  <div className="review-card">
-                    {review.rating !== undefined && (
-                      <div className="review-stars">
-                        <StarRating rating={review.rating} />
-                      </div>
-                    )}
-                    <blockquote className="review-text">"{review.text}"</blockquote>
-                    <div className="review-author">
-                      <span className="author-name">
-                        {review.name}
-                        {review.age && <span className="author-meta">, {review.age}</span>}
-                        {review.time && <span className="author-meta"> • {review.time}</span>}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <button type="button" className="slider-btn next-btn" onClick={nextSlide} aria-label="Nästa omdöme">
-            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
-
-        <div className="slider-dots">
-          {reviewsData.map((review, index) => (
-            <button
-              type="button"
-              key={`${review.name}-${review.text}`}
-              className={`dot ${index === currentIndex ? 'active' : ''}`}
-              onClick={() => setCurrentIndex(index)}
-              aria-label={`Gå till omdöme ${index + 1}`}
-              aria-current={index === currentIndex ? 'true' : undefined}
-            />
-          ))}
-        </div>
+        <ReviewGrid reviews={firstReviews} today={today} />
+        <details className="reviews-more">
+          <summary>Fler omdömen</summary>
+          <ReviewGrid reviews={moreReviews} today={today} />
+        </details>
       </div>
     </section>
   )
