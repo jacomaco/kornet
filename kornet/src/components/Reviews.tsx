@@ -154,7 +154,9 @@ function reviewAge(date: string, today: string) {
 }
 
 const [featuredReview, ...otherDirectReviews] = directReviews
-const importedReviews = bokadirekt.reviews.map((review) => ({ ...review, name: 'Kund på Bokadirekt' }))
+const importedReviews = bokadirekt.reviews
+  .filter((review) => review.rating >= 4)
+  .map((review) => ({ ...review, name: 'Kund på Bokadirekt' }))
 const firstReviews = [featuredReview, ...importedReviews.slice(0, 2)]
 const moreReviews = [...importedReviews.slice(2), ...otherDirectReviews]
 
