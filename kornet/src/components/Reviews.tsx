@@ -58,6 +58,10 @@ const StarRating = ({ rating }: { rating: number }) => {
 
 const reviewsData = [
   {
+    name: 'Stefan',
+    text: 'När jag besökte Sofia hade jag problem med nacken. Sedan ett par veckor tillbaka är besvären borta. Jag upplever att Redox Gold har bidragit till förbättringen.'
+  },
+  {
     name: 'Marianne P.',
     time: 'för ungefär en månad sedan',
     rating: 5,
@@ -193,10 +197,12 @@ function Reviews() {
               {reviewsData.map((review) => (
                 <div className="review-card-wrapper" key={`${review.name}-${review.text}`}>
                   <div className="review-card">
-                    <div className="review-stars">
-                      <StarRating rating={review.rating} />
-                    </div>
-                    <p className="review-text">"{review.text}"</p>
+                    {review.rating !== undefined && (
+                      <div className="review-stars">
+                        <StarRating rating={review.rating} />
+                      </div>
+                    )}
+                    <blockquote className="review-text">"{review.text}"</blockquote>
                     <div className="review-author">
                       <span className="author-name">
                         {review.name}
