@@ -55,6 +55,10 @@
   background-color: rgba(0, 0, 0, 0.02);
 }
 
+.faq-question:focus-visible {
+  outline-offset: -3px;
+}
+
 .faq-icon {
   color: var(--dark-slate-grey);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);

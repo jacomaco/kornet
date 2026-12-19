@@ -25,6 +25,46 @@ body {
   --navbar-height: 4.5rem;
 }
 
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background-color: var(--jet-black);
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 1rem));
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.skip-link:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--dark-slate-grey);
+  outline-offset: 3px;
+}
+
+.footer-section a:focus-visible,
+.asea-section a:focus-visible {
+  outline-color: #ffffff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

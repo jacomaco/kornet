@@ -4,14 +4,42 @@ import './styles/Navbar.css'
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     if (!isOpen) return
+
+    const getFocusableElements = () => {
+      const menuItems = menuRef.current
+        ? Array.from(menuRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+        : []
+      const toggle = menuButtonRef.current
+      return toggle ? [toggle, ...menuItems] : menuItems
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false)
         menuButtonRef.current?.focus()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusable = getFocusableElements()
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (!first || !last) return
+
+      const active = document.activeElement as HTMLElement | null
+      if (event.shiftKey) {
+        if (active === first || !active || !focusable.includes(active)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !active || !focusable.includes(active)) {
+        event.preventDefault()
+        first.focus()
       }
     }
 
@@ -26,7 +54,7 @@ function Navbar() {
   }, [isOpen])
 
   useEffect(() => {
-    const desktopQuery = window.matchMedia('(min-width: 969px)')
+    const desktopQuery = window.matchMedia('(min-width: 1121px)')
     const handleChange = (event: MediaQueryListEvent) => {
       if (event.matches) setIsOpen(false)
     }
@@ -66,7 +94,7 @@ function Navbar() {
 
         <div className={`navbar-menu-overlay ${isOpen ? 'open' : ''}`} onClick={() => setIsOpen(false)} aria-hidden="true"></div>
 
-        <ul id="primary-navigation" className={`navbar-links ${isOpen ? 'open' : ''}`}>
+        <ul id="primary-navigation" ref={menuRef} className={`navbar-links ${isOpen ? 'open' : ''}`}>
           <li><a href="#home" className="nav-link" onClick={() => setIsOpen(false)}>Hem</a></li>
           <li><a href="#about" className="nav-link" onClick={() => setIsOpen(false)}>Om Sofia</a></li>
           <li><a href="#treatments" className="nav-link" onClick={() => setIsOpen(false)}>Behandlingar</a></li>

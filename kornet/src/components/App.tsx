@@ -12,9 +12,10 @@ import BackToTop from './BackToTop'
 function App() {
   return (
     <>
+      <a href="#main-content" className="skip-link">Hoppa till innehåll</a>
       <Navbar />
-      <Hero />
-      <main>
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
         <FadeInSection>
           <About />
         </FadeInSection>
