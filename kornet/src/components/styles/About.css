@@ -1,5 +1,5 @@
 .about-section {
-  padding: 8rem 2rem 6rem;
+  padding: var(--section-padding) var(--page-gutter);
   background-color: #FAFAFA; /* Very light neutral background to separate from Hero */
   color: var(--jet-black);
 }
@@ -17,6 +17,11 @@
   .about-container {
     flex-direction: row;
     align-items: center;
+  }
+
+  .about-image-wrapper .about-image-decoration {
+    top: -20px;
+    left: -20px;
   }
 }
 
@@ -40,8 +45,8 @@
 
 .about-image-decoration {
   position: absolute;
-  top: -20px;
-  left: -20px;
+  top: -12px;
+  left: -12px;
   width: 100%;
   height: 100%;
   border: 2px solid var(--sand);
@@ -54,13 +59,6 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-.about-heading {
-  font-size: 2.5rem;
-  font-family: 'Playfair Display', serif;
-  color: var(--dark-slate-grey);
-  margin-bottom: 0.5rem;
 }
 
 .about-subheading {

@@ -12,17 +12,100 @@ html {
 }
 
 body {
-  padding-top: var(--navbar-height);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-body);
   color: var(--jet-black);
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
 :root {
+  --font-heading: 'Playfair Display Variable', serif;
+  --font-body: system-ui, -apple-system, sans-serif;
   --jet-black: #253031;
   --dark-slate-grey: #315659;
   --sand: #B4A16A;
   --pale-sky: #C6E0FF;
-  --navbar-height: 4.5rem;
+  --navbar-height: 5rem;
+  --section-padding: clamp(4rem, 8vw, 7rem);
+  --page-gutter: clamp(1.25rem, 3vw, 2rem);
+}
+
+.section-heading {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  color: var(--dark-slate-grey);
+  text-wrap: balance;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  border: 2px solid transparent;
+  border-radius: 50px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-small {
+  padding: 0.65rem 1.4rem;
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background-color: var(--sand);
+  color: var(--jet-black);
+}
+
+.btn-primary:hover {
+  background-color: #c3b078;
+}
+
+.btn-dark {
+  background-color: var(--jet-black);
+  color: #ffffff;
+}
+
+.btn-dark:hover {
+  background-color: var(--dark-slate-grey);
+}
+
+.btn-light {
+  background-color: #ffffff;
+  color: var(--jet-black);
+}
+
+.btn-light:hover {
+  background-color: #f1f3f4;
+}
+
+/* Takes the colour of the surface it sits on */
+.btn-outline {
+  border-color: currentColor;
+  background-color: transparent;
+  color: inherit;
 }
 
 .skip-link {
@@ -34,7 +117,6 @@ body {
   border-radius: 999px;
   background-color: var(--jet-black);
   color: #ffffff;
-  font-family: system-ui, -apple-system, sans-serif;
   font-weight: 600;
   text-decoration: none;
   transform: translateY(calc(-100% - 1rem));
@@ -60,6 +142,9 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+.hero-section a:focus-visible,
+.site-header:not(.is-scrolled) :is(a, button):focus-visible,
+.menu :is(a, button):focus-visible,
 .footer-section a:focus-visible,
 .asea-section a:focus-visible {
   outline-color: #ffffff;
@@ -76,23 +161,5 @@ button:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .fade-in-section {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-  }
-
-  .treatments-marquee {
-    animation: none;
-  }
-
-  .treatments-marquee-container {
-    overflow-x: auto;
-  }
-
-  .slider-track {
-    transition: none;
   }
 }

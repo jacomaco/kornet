@@ -1,6 +1,6 @@
 .faq-section {
-  padding: 6rem 2rem;
-  background-color: white; /* Or matching the surrounding theme */
+  padding: var(--section-padding) var(--page-gutter);
+  background-color: white;
 }
 
 .faq-container {
@@ -10,10 +10,7 @@
 
 .faq-heading {
   text-align: center;
-  font-size: 2.5rem;
-  font-family: 'Playfair Display', serif;
-  color: var(--jet-black);
-  margin-bottom: 3rem;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
 }
 
 .faq-accordion {
@@ -44,7 +41,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 1.1rem;
+  gap: 1rem;
+  font-family: inherit;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--jet-black);
   cursor: pointer;

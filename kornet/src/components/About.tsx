@@ -1,27 +1,40 @@
 import './styles/About.css'
-import sofiaImage from '../assets/sofia-fabrik-1200.webp'
-import sofiaImageSmall from '../assets/sofia-fabrik-800.webp'
+import sofiaAvif560 from '../assets/sofia-portratt-560.avif'
+import sofiaAvif800 from '../assets/sofia-portratt-800.avif'
+import sofiaAvif1200 from '../assets/sofia-portratt-1200.avif'
+import sofiaImageTiny from '../assets/sofia-portratt-560.webp'
+import sofiaImage from '../assets/sofia-portratt-1200.webp'
+import sofiaImageSmall from '../assets/sofia-portratt-800.webp'
+
+const sofiaSizes = '(min-width: 540px) 500px, calc(100vw - 2.5rem)'
 
 function About() {
   return (
     <section id="about" className="about-section">
       <div className="about-container">
         <div className="about-image-wrapper">
-          <img 
-            src={sofiaImage} 
-            srcSet={`${sofiaImageSmall} 800w, ${sofiaImage} 1200w`}
-            sizes="(min-width: 900px) 500px, 100vw"
-            alt="Sofia Knuts Johansson i fabriksmiljö" 
-            className="about-image" 
-            width="1200"
-            height="1600"
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            <source
+              type="image/avif"
+              srcSet={`${sofiaAvif560} 560w, ${sofiaAvif800} 800w, ${sofiaAvif1200} 1200w`}
+              sizes={sofiaSizes}
+            />
+            <img
+              src={sofiaImage}
+              srcSet={`${sofiaImageTiny} 560w, ${sofiaImageSmall} 800w, ${sofiaImage} 1200w`}
+              sizes={sofiaSizes}
+              alt="Sofia Knuts Johansson i fabriksmiljö"
+              className="about-image"
+              width="1200"
+              height="1600"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
           <div className="about-image-decoration"></div>
         </div>
         <div className="about-content">
-          <h2 className="about-heading">Om Mig</h2>
+          <h2 className="section-heading">Om mig</h2>
           <h3 className="about-subheading">Hälsosam ansikts- och kroppsvård för alla, helt utan tveksamma kemikalier.</h3>
           <p className="about-text">
             Jag brinner för att hjälpa dig hitta balans i vardagen genom en helhetssyn på hälsa. På Kornets Hälso Spa kombinerar jag fysiska behandlingar som massage och skönhetsvård med mental återhämtning genom stresshantering och mindfulness. 

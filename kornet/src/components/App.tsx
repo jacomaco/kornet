@@ -23,13 +23,13 @@ function App() {
           <Treatments />
         </FadeInSection>
         <FadeInSection>
-          <AseaSection />
-        </FadeInSection>
-        <FadeInSection>
           <Reviews />
         </FadeInSection>
         <FadeInSection>
           <FAQ />
+        </FadeInSection>
+        <FadeInSection>
+          <AseaSection />
         </FadeInSection>
       </main>
       <Footer />

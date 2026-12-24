@@ -1,13 +1,15 @@
-.fade-in-section {
-  opacity: 0;
-  transform: translateY(40px);
-  visibility: hidden;
-  transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, visibility;
-}
+/* Content is visible by default; it is only hidden before reveal when motion is welcome.
+   Avoid visibility: hidden here, it removes links and buttons from the tab order. */
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in-section {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.fade-in-section.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-  visibility: visible;
+  .fade-in-section.is-visible,
+  .fade-in-section:focus-within {
+    opacity: 1;
+    transform: none;
+  }
 }
