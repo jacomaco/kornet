@@ -1,7 +1,7 @@
 .asea-section {
   background-color: #294390; 
   color: white;
-  padding: 6rem 2rem;
+  padding: var(--section-padding) var(--page-gutter);
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -28,15 +28,12 @@
 }
 
 .asea-heading {
-  font-size: 2.25rem;
-  font-family: 'Playfair Display', serif;
   margin-bottom: 2rem;
   color: white;
-  text-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
 .asea-text {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   line-height: 1.7;
   margin-bottom: 1.5rem;
   opacity: 0.95;
@@ -61,26 +58,6 @@
   border: none;
 }
 
-.asea-cta-btn {
-  display: inline-block;
-  margin-top: 2rem;
-  background-color: white;
-  color: #0072ce;
-  padding: 1rem 2.5rem;
-  border-radius: 50px;
-  font-weight: 600;
-  text-decoration: none;
-  font-size: 1.1rem;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-}
-
-.asea-cta-btn:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
-  background-color: #f8f9fa;
-}
-
-.asea-cta-btn:active {
-  transform: translateY(0);
+.asea-container .btn-light {
+  color: #294390;
 }

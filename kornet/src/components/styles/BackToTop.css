@@ -7,7 +7,7 @@
   border-radius: 50%;
   background-color: var(--jet-black);
   color: white;
-  border: none;
+  border: 2px solid rgba(255, 255, 255, 0.75);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -30,6 +30,13 @@
   background-color: var(--dark-slate-grey);
   transform: translateY(-5px);
   box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+/* Light and dark ring, visible on both the light sections and the dark footer */
+.back-to-top:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--dark-slate-grey);
 }
 
 .back-to-top:active {

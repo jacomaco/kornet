@@ -280,7 +280,7 @@ function Reviews() {
   return (
     <section id="reviews" className="reviews-section" aria-labelledby="reviews-heading">
       <div className="reviews-container">
-        <h2 id="reviews-heading" className="reviews-heading">Vad mina kunder säger</h2>
+        <h2 id="reviews-heading" className="section-heading reviews-heading">Vad mina kunder säger</h2>
 
         <div className="reviews-summary">
           <div className="reviews-score">
@@ -315,7 +315,7 @@ function Reviews() {
           {remaining > 0 ? (
             <button
               type="button"
-              className="reviews-more"
+              className="btn btn-outline reviews-more"
               onClick={() => setVisibleCount((count) => Math.min(count + reviewsPerPage, wallReviews.length))}
               aria-controls="reviews-wall"
             >

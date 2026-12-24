@@ -17,7 +17,7 @@ const FadeInSection = ({ children }: FadeInSectionProps) => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
+    }, { rootMargin: '0px 0px -10% 0px' });
 
     const currentRef = domRef.current;
     if (currentRef) observer.observe(currentRef);

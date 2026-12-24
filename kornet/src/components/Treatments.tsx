@@ -49,40 +49,29 @@ function Treatments() {
   return (
     <section id="treatments" className="treatments-section">
       <div className="treatments-header">
-        <h2 className="treatments-heading">Populära Behandlingar</h2>
+        <h2 className="section-heading">Populära behandlingar</h2>
         <p className="treatments-subheading">Ett urval av mina mest älskade behandlingar för kropp och själ.</p>
       </div>
 
-      <div className="treatments-marquee-container">
-        <div className="treatments-marquee">
-          {/* We duplicate the items to create a seamless infinite loop.
-              The duplicate set is hidden from assistive technology. */}
-          {[...treatmentsData, ...treatmentsData].map((treatment, index) => {
-            const isDuplicate = index >= treatmentsData.length
-
-            return (
-              <div
-                className="treatment-card"
-                key={`${isDuplicate ? 'duplicate' : 'original'}-${treatment.name}`}
-                aria-hidden={isDuplicate || undefined}
-              >
-                <div className="treatment-card-header">
-                  <span className="treatment-category">{treatment.category}</span>
-                  <span className="treatment-duration">{treatment.duration}</span>
-                </div>
-                <h3 className="treatment-name">{treatment.name}</h3>
-                <p className="treatment-description">{treatment.description}</p>
-                <div className="treatment-card-footer">
-                  <span className="treatment-price">{treatment.price}</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
+      {/* role="list" restores list semantics that Safari drops with list-style: none */}
+      <ul className="treatments-grid" role="list">
+        {treatmentsData.map((treatment) => (
+          <li className="treatment-card" key={treatment.name}>
+            <div className="treatment-card-header">
+              <span className="treatment-category">{treatment.category}</span>
+              <span className="treatment-duration">{treatment.duration}</span>
+            </div>
+            <h3 className="treatment-name">{treatment.name}</h3>
+            <p className="treatment-description">{treatment.description}</p>
+            <div className="treatment-card-footer">
+              <span className="treatment-price">{treatment.price}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       <div className="treatments-action">
-        <a href="https://www.bokadirekt.se/places/kornets-halso-spa-5162" target="_blank" rel="noopener noreferrer" className="treatments-btn">
+        <a href="https://www.bokadirekt.se/places/kornets-halso-spa-5162" target="_blank" rel="noopener noreferrer" className="btn btn-dark">
           Se alla behandlingar & Boka tid
         </a>
       </div>

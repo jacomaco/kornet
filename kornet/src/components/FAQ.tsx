@@ -30,7 +30,7 @@ function FAQ() {
   return (
     <section className="faq-section">
       <div className="faq-container">
-        <h2 className="faq-heading">Vanliga Frågor</h2>
+        <h2 className="section-heading faq-heading">Vanliga frågor</h2>
         <div className="faq-accordion">
           {faqData.map((item, index) => {
             const isOpen = openIndex === index

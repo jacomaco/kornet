@@ -5,7 +5,7 @@ function AseaSection() {
     <section id="asea" className="asea-section">
       <div className="asea-container">
         <div className="asea-content">
-          <h2 className="asea-heading">Unik inriktning med cellulär intelligens</h2>
+          <h2 className="section-heading asea-heading">Unik inriktning med cellulär intelligens</h2>
           <p className="asea-text">
             Som en naturlig övergång till min kompletterande verksamhet har jag djupgående kunskap kring och användning av produkter med banbrytande cellulär intelligens. Denna teknologi hjälper till att optimera cellernas naturliga återhämtning och reparation inifrån och ut.
           </p>
@@ -21,7 +21,7 @@ function AseaSection() {
               loading="lazy"
             ></iframe>
           </div>
-          <a href="https://www.aseaglobal.com/sv-SE?webSiteName=sofiaknutsjohansson" target="_blank" rel="noopener noreferrer" className="asea-cta-btn">
+          <a href="https://www.aseaglobal.com/sv-SE?webSiteName=sofiaknutsjohansson" target="_blank" rel="noopener noreferrer" className="btn btn-light">
             Läs mer och beställ på min ASEA-sida
           </a>
         </div>
