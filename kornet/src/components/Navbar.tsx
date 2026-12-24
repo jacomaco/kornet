@@ -31,6 +31,7 @@ function useScrolled() {
 /** The linked section that currently crosses the upper part of the viewport. */
 function useActiveSection() {
   const [active, setActive] = useState<string | null>(null)
+  const [atEnd, setAtEnd] = useState(false)
 
   useEffect(() => {
     const visible = new Set<string>()
@@ -46,10 +47,19 @@ function useActiveSection() {
       const section = document.getElementById(id)
       if (section) observer.observe(section)
     }
-    return () => observer.disconnect()
+
+    // On tall screens the page ends before the contact section reaches the line above.
+    const endObserver = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting), { threshold: 0.9 })
+    const pageEnd = document.querySelector('.footer-legal')
+    if (pageEnd) endObserver.observe(pageEnd)
+
+    return () => {
+      observer.disconnect()
+      endObserver.disconnect()
+    }
   }, [])
 
-  return active
+  return atEnd ? 'contact' : active
 }
 
 function Logo() {
